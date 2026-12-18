@@ -1,0 +1,79 @@
+/* AI_Chat_App の見た目 */
+body { font-family: -apple-system, "Hiragino Sans", sans-serif; margin: 16px; max-width: 720px; }
+h1 { font-size: 1.3em; }
+h2 { font-size: 1.05em; margin: 0 0 6px; }
+button { font-size: 1.05em; padding: 10px 16px; margin: 4px 4px 4px 0; }
+textarea { width: 100%; height: 70px; font-family: monospace; font-size: 12px; }
+section { border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+.step { font-weight: bold; margin: 8px 0 4px; }
+.qrbox { text-align: center; }
+canvas.qr { width: min(80vw, 360px); height: auto; image-rendering: pixelated; border: 1px solid #ddd; }
+video { width: min(80vw, 360px); background: #000; border-radius: 6px; }
+#state, #mcuState { font-weight: bold; }
+pre { background: #f4f4f4; padding: 8px; font-size: 12px; max-height: 240px; overflow: auto; white-space: pre-wrap; }
+.note { color: #555; font-size: 0.9em; }
+
+/* LEDボタン */
+.ledGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.ledBtn { margin: 0; padding: 14px 4px; font-weight: bold; border-radius: 10px;
+        border: 2px solid rgba(0,0,0,.25); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.ledBtn.light { color: #222; text-shadow: none; }
+.ledBtn:disabled { opacity: .35; }
+.lamps { display: flex; gap: 24px; justify-content: center; margin: 8px 0; }
+.lampBox { text-align: center; font-size: .9em; }
+.lamp { width: 56px; height: 56px; border-radius: 50%; margin: 4px auto; border: 2px solid #999; background: #333; }
+#ledMsg { min-height: 1.4em; }
+
+/* チャット */
+#chatList { height: 260px; overflow-y: auto; background: #f7f7f7; border-radius: 8px; padding: 8px; }
+.msg { display: flex; flex-direction: column; margin: 6px 0; }
+.msg.me { align-items: flex-end; }
+.msg.other { align-items: flex-start; }
+.bubble { max-width: 80%; padding: 8px 12px; border-radius: 14px; white-space: pre-wrap; word-break: break-word; }
+.msg.me .bubble { background: #4caf50; color: #fff; }
+.msg.other .bubble { background: #fff; border: 1px solid #ddd; }
+.msg time { font-size: .75em; color: #888; margin: 2px 4px; }
+.chatInput { display: flex; gap: 6px; margin-top: 8px; }
+.chatInput input { flex: 1; font-size: 1.05em; padding: 8px; min-width: 0; }
+.chatInput button { margin: 0; }
+
+/* ニックネーム・メンバー・送り先 */
+#nickname { font-size: 1.05em; padding: 8px; width: 12em; }
+#memberList { font-weight: bold; }
+#ledTo { font-size: 1.05em; padding: 6px; }
+.msg .name { font-size: .8em; color: #555; margin: 0 4px 2px; }
+.msg.system { align-items: center; }
+.msg.system .bubble { background: none; color: #888; font-size: .85em; padding: 2px; }
+
+/* 親のモーダルウィンドウ */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 12px; }
+.modal[hidden] { display: none; }
+.modalBox { background: #fff; border-radius: 12px; padding: 16px 20px; width: min(960px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; }
+.modalBox h2 { font-size: 1.3em; margin: 0 0 4px; }
+.hubCols { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; text-align: center; margin: 8px 0; }
+.hubCols > div { flex: 1 1 300px; }
+.hubCols canvas.qr { width: min(80vw, 380px, 40vh); }
+#hubVideo { width: min(80vw, 300px, 40vh); }
+.hint { font-size: 1.1em; font-weight: bold; color: #1565c0; min-height: 1.4em; }
+button.primary { display: block; margin: 12px auto 0; background: #1565c0; color: #fff; border: none; border-radius: 8px; }
+body.modalOpen { overflow: hidden; }
+video.mirror { transform: scaleX(-1); }
+canvas.qr.big { width: min(90vw, 420px); }
+
+/* センサボード */
+.outGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0; }
+.outBtn { margin: 0; padding: 14px 4px; font-weight: bold; border-radius: 10px; border: 2px solid rgba(0,0,0,.2); }
+.outBtn.on { background: #ff9800; color: #fff; }
+.outBtn.off { background: #eceff1; color: #333; }
+.outBtn:disabled { opacity: .35; }
+.outState { display: inline-block; min-width: 3em; text-align: center; font-weight: bold; padding: 2px 8px; border-radius: 6px; background: #eceff1; }
+.outState.on { background: #ff9800; color: #fff; }
+#outMsg { min-height: 1.4em; }
+
+/* 部屋番号 */
+#roomJoinBox { display: inline-flex; gap: 4px; align-items: center; margin: 4px 4px 4px 0; }
+#roomCode { font-size: 1.2em; padding: 8px; width: 7em; letter-spacing: .15em; text-align: center; }
+#roomJoinBox[hidden] { display: none; }
+.roomArea { text-align: center; margin: 4px 0 8px; }
+.roomCodeShow { font-size: 3.2em; font-weight: bold; letter-spacing: .2em; color: #1565c0; line-height: 1.2; }
+.orLine { text-align: center; color: #666; border-top: 1px dashed #bbb; padding-top: 6px; margin-top: 4px; }

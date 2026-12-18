@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebRTC接続テスト（IoT体験アプリ）</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>WebRTC接続テスト（IoT体験アプリ）</h1>
+
+<!-- ニックネーム -->
+<section>
+  <h2>1. ニックネーム</h2>
+  <input id="nickname" type="text" maxlength="10" placeholder="例: たろう" autocomplete="off">
+  <p class="note">チャットやLEDで、だれが送ったかを表示するのに使います（10文字まで）。</p>
+</section>
+
+<!-- マイコン -->
+<section>
+  <h2>2. マイコン（AI-1）とつなぐ</h2>
+  <button id="btnMcu">マイコンに接続</button>
+  <div>状態: <span id="mcuState">未接続</span></div>
+  <p class="note">先にマイコンとつないでから、下の「親になる」か「参加」をしてください。</p>
+</section>
+
+<!-- みんなとつなぐ -->
+<section>
+  <h2>3. みんなとつなぐ</h2>
+  <p class="note">1台が「親になる」を押すと、部屋番号とQRコードが出ます。ほかの人は、親の画面の部屋番号を入れて「部屋番号で参加」を押します。部屋番号が使えないときは「QRコードを読み取って参加」で親のQRコードを読み取り、出てきた返事のQRコードを親のiPadのカメラに見せます。つながったあとのデータは、同じWi-Fiの中で直接やり取りします。</p>
+  <div id="roleBox">
+    <button id="btnConnect">親になる</button>
+    <div id="roomJoinBox" hidden>
+      <input id="roomCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="部屋番号（4けた）" autocomplete="off">
+      <button id="btnRoomJoin">部屋番号で参加</button>
+    </div>
+    <button id="btnJoin">QRコードを読み取って参加</button>
+    <p class="hint" id="roleMsg"></p>
+  </div>
+
+  <!-- 親（QRコードはモーダルウィンドウに出す） -->
+  <div id="parentBox" hidden>
+    <button id="btnAdd">もう1人つなぐ</button>
+    <span class="note" id="addNote"></span>
+  </div>
+
+  <!-- 参加する人（子） -->
+  <div id="childBox" hidden>
+    <p class="hint" id="childHint">親のiPadに出ている①のQRコードに、カメラを向けてください。</p>
+    <button id="btnRescan">もう一度読み取る</button>
+    <div id="answerArea" hidden>
+      <div class="step">② この返事のQRコードを、親のiPadの画面の上にあるカメラに見せる</div>
+      <div class="qrbox"><canvas id="answerQr" class="qr big"></canvas></div>
+    </div>
+    <details><summary>QRコードが使えないとき（文字で渡す）</summary>
+      <p>親の接続情報を貼り付ける</p>
+      <textarea id="offerIn"></textarea>
+      <button id="applyOfferText">貼り付けた情報で返事を作る</button>
+      <p>この返事をコピーして親に渡す</p>
+      <textarea id="answerOut" readonly></textarea>
+      <button id="copyAnswer">コピー</button>
+    </details>
+  </div>
+
+  <!-- カメラ -->
+  <div id="cameraBox" hidden>
+    <div class="qrbox">
+      <video id="video" playsinline muted></video><br>
+      <button id="switchCam">カメラを切り替える</button>
+      <button id="stopCam">読み取りをやめる</button>
+    </div>
+  </div>
+
+  <div>状態: <span id="state">未接続</span></div>
+  <div>メンバー: <span id="memberList">-</span></div>
+</section>
+
+<!-- LED -->
+<section>
+  <h2>4. LEDを光らせる</h2>
+  <label>送り先: <select id="ledTo"><option value="all">全員</option></select></label>
+  <div class="ledGrid" id="ledGrid"></div>
+  <div class="lamps">
+    <div class="lampBox">送った色<div class="lamp" id="sentLamp"></div><span id="sentName">-</span></div>
+    <div class="lampBox">受け取った色<div class="lamp" id="recvLamp"></div><span id="recvName">-</span></div>
+  </div>
+  <div class="note" id="ledMsg"></div>
+</section>
+
+<!-- センサボード -->
+<section>
+  <h2>5. センサボードをオン/オフする</h2>
+  <label>送り先: <select id="outTo"><option value="all">全員</option></select></label>
+  <div class="outGrid" id="outGrid"></div>
+  <div>最後に送った: <span id="outSent">-</span></div>
+  <div>受け取った状態: OUTPUT1 <span class="outState" id="outState1">-</span>　OUTPUT2 <span class="outState" id="outState2">-</span>
+    <span class="note" id="outFrom"></span></div>
+  <div class="note" id="outMsg"></div>
+</section>
+
+<!-- チャット -->
+<section>
+  <h2>6. チャット（全員）</h2>
+  <div id="chatList"></div>
+  <form class="chatInput" id="chatForm">
+    <input id="chatText" type="text" maxlength="200" placeholder="メッセージを入力" autocomplete="off" disabled>
+    <button id="chatSend" disabled>送信</button>
+  </form>
+</section>
+
+<!-- 親: 参加する人をつなぐモーダルウィンドウ -->
+<div id="hubModal" class="modal" hidden>
+  <div class="modalBox">
+    <h2>参加する人をつないでいます</h2>
+    <div class="roomArea">
+      <div>部屋番号</div>
+      <div class="roomCodeShow" id="roomCodeShow">…</div>
+      <div class="note" id="roomNote"></div>
+    </div>
+    <div class="orLine">部屋番号が使えないときは、QRコードで</div>
+    <p class="hint" id="hubMsg"></p>
+    <div class="hubCols" id="hubQrArea">
+      <div>
+        <div class="step">① このQRコードを読み取る</div>
+        <canvas id="offerQr" class="qr"></canvas>
+      </div>
+      <div>
+        <div class="step">② 返事のQRコードを、このカメラに見せる</div>
+        <video id="hubVideo" playsinline muted></video><br>
+        <button id="hubSwitchCam">カメラを切り替える</button>
+      </div>
+    </div>
+    <div class="hint" id="hubNews"></div>
+    <div>つながった人: <span id="hubJoined">まだいません</span></div>
+    <details><summary>QRコードが使えないとき（文字で渡す）</summary>
+      <p>この接続情報をコピーして相手に渡す</p>
+      <textarea id="offerOut" readonly></textarea>
+      <button id="copyOffer">コピー</button>
+      <p>相手から受け取った返事を貼り付ける</p>
+      <textarea id="answerIn"></textarea>
+      <button id="applyAnswerText">貼り付けた返事で接続</button>
+    </details>
+    <button id="hubDone" class="primary">つなぐのを終わる</button>
+  </div>
+</div>
+
+<details>
+  <summary>つながらないときの確認用</summary>
+  <label><input type="checkbox" id="fullInfo"> 接続情報を短くしない</label>
+  <p class="note">接続候補に数字のIPアドレスが出ているか、「.local」だけかを記録してください。</p>
+  <pre id="log"></pre>
+</details>
+
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

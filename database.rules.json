@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9][0-9][0-9][0-9]$/)",
+        ".write": "$code.matches(/^[0-9][0-9][0-9][0-9]$/)",
+        ".validate": "newData.hasChild('created')",
+        "created": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "hubName": { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "joins": {
+          "$jid": {
+            ".validate": "$jid.length <= 20",
+            "name":   { ".validate": "newData.isString() && newData.val().length <= 10" },
+            "offer":  { ".validate": "newData.isString() && newData.val().length <= 8000" },
+            "answer": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
